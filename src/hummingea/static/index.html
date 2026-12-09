@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230057d9'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='system-ui' font-weight='700' font-size='16' fill='white'%3EH%3C/text%3E%3C/svg%3E">
   <title>HummingEA — Single-PC Trading Workstation</title>
   <style>
     :root {
@@ -395,8 +396,9 @@
       margin: 0;
       padding: 0.75rem;
       border-radius: 10px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
+      background: var(--surface-alt-dark);
+      color: var(--text-dark);
+      border: 1px solid var(--border-dark);
       overflow: auto;
       max-height: 210px;
       font-size: 0.8rem;
@@ -545,7 +547,7 @@
           <div class="field">
             <label for="mt5-ea">EA ID</label>
             <span id="mt5-ea-hint" class="hint">Letters, digits, _ or -</span>
-            <input id="mt5-ea" name="ea_id" type="text" value="xau_ea_01" pattern="[A-Za-z0-9_-]{2,48}" required aria-describedby="mt5-ea-hint" data-error="mt5-ea-err">
+            <input id="mt5-ea" name="ea_id" type="text" value="xau_ea_01" pattern="[A-Za-z0-9_\-]{2,48}" required aria-describedby="mt5-ea-hint" data-error="mt5-ea-err">
             <div id="mt5-ea-err" class="error-msg"><span role="img" aria-label="Error">❌</span> Use 2–48 letters, numbers, underscores, or hyphens.</div>
           </div>
           <div class="field">
