@@ -23,7 +23,7 @@ def main(argv: list[str] | None = None) -> int:
 
     serve_p = sub.add_parser("serve", help="Start the local FastAPI dashboard")
     serve_p.add_argument("--host", default=None, help="Bind host (default from config)")
-    serve_p.add_argument("--port", type=int, default=None, help="Bind port (default 8000)")
+    serve_p.add_argument("--port", type=int, default=None, help="Bind port (default 8088)")
 
     bt_p = sub.add_parser("backtest", help="Run a quick TA-Lib EMA paper backtest")
     bt_p.add_argument("--symbol", default="XAUUSD")

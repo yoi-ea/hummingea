@@ -40,7 +40,7 @@ if %errorlevel%==0 (
 )
 
 echo.
-echo Starting HummingEA Dashboard at http://127.0.0.1:8000 ...
-start "" "http://127.0.0.1:8000"
+echo Starting HummingEA Dashboard at http://127.0.0.1:8088 ...
+start "" "http://127.0.0.1:8088"
 .venv\Scripts\python.exe -m hummingea serve
 pause

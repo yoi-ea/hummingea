@@ -18,7 +18,7 @@ class HummingEASettings(BaseSettings):
     )
 
     host: str = "127.0.0.1"
-    port: int = 8000
+    port: int = 8088
     trading_mode: str = "paper"
     db_path: str = "data/hummingea.db"
     mt5_common_dir: str = ""

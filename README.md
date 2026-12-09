@@ -14,7 +14,7 @@ A single-PC trading workstation combining **Hummingbot**, **CCXT**, **TA-Lib + B
    cd hummingea
    ```
 2. **Double-click `start.bat`** (or run `.\start.bat` in PowerShell).
-   - It automatically creates `.venv`, installs dependencies, starts the dashboard at `http://127.0.0.1:8000`, and opens your browser.
+   - It automatically creates `.venv`, installs dependencies, starts the dashboard at `http://127.0.0.1:8088` (separate from port `8000` so other local dashboards never conflict), and opens your browser.
 3. **Use the web dashboard** — no terminal commands required:
    - View **5-Timezone Market Sessions** (MYT, Tokyo, Sydney, London, New York — reference only, never blocks trades).
    - Run **1-click TA-Lib EMA + RSI Paper Backtests** with equity curve charts and SQLite history.
@@ -43,7 +43,7 @@ docker attach hummingbot-hummingea
 ## CLI Commands (Optional)
 
 ```bash
-python -m hummingea serve       # Start the web dashboard (default port 8000)
+python -m hummingea serve       # Start the web dashboard (default port 8088)
 python -m hummingea backtest    # Run a paper backtest from the terminal
 python -m hummingea check       # Verify Hummingbot, CCXT, TA-Lib, and sessions
 pytest                          # Run automated test suite
