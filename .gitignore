@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+
+# Environment & local runtime data
+.env
+data/
+logs/
+*.db
+*.sqlite3
+
+# Node / Firebase
+node_modules/
+.firebase/
+firebase-debug.log*
+
+# MT5 compiled binaries & backups
+*.ex5
+*.bak
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

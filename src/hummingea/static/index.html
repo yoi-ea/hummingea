@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230057d9'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='system-ui' font-weight='700' font-size='16' fill='white'%3EH%3C/text%3E%3C/svg%3E">
+  <title>HummingEA — Single-PC Trading Workstation</title>
+  <style>
+    :root {
+      --bg-light: #f4f6fa;
+      --bg-dark: #0c111b;
+      --surface-light: #ffffff;
+      --surface-dark: #141c2b;
+      --surface-alt-light: #eef2f7;
+      --surface-alt-dark: #1b263b;
+      --border-light: #d8e0ec;
+      --border-dark: #27344d;
+      --text-light: #101828;
+      --text-dark: #f1f5f9;
+      --muted-light: #526075;
+      --muted-dark: #94a3b8;
+      --brand-light: #0057d9;
+      --brand-dark: #38bdf8;
+      --brand-text-light: #ffffff;
+      --brand-text-dark: #071320;
+      --ok-light: #15803d;
+      --ok-dark: #4ade80;
+      --warn-light: #b45309;
+      --warn-dark: #fbbf24;
+      --err-light: #c81e1e;
+      --err-dark: #f87171;
+      --err-bg-light: #fef2f2;
+      --err-bg-dark: #3b171b;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-alt: var(--surface-alt-light);
+      --border: var(--border-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --brand: var(--brand-light);
+      --brand-text: var(--brand-text-light);
+      --ok: var(--ok-light);
+      --warn: var(--warn-light);
+      --err: var(--err-light);
+      --err-bg: var(--err-bg-light);
+
+      color-scheme: light dark;
+      accent-color: var(--brand);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-alt: var(--surface-alt-dark);
+        --border: var(--border-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --brand: var(--brand-dark);
+        --brand-text: var(--brand-text-dark);
+        --ok: var(--ok-dark);
+        --warn: var(--warn-dark);
+        --err: var(--err-dark);
+        --err-bg: var(--err-bg-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-alt: light-dark(var(--surface-alt-light), var(--surface-alt-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --brand: light-dark(var(--brand-light), var(--brand-dark));
+        --brand-text: light-dark(var(--brand-text-light), var(--brand-text-dark));
+        --ok: light-dark(var(--ok-light), var(--ok-dark));
+        --warn: light-dark(var(--warn-light), var(--warn-dark));
+        --err: light-dark(var(--err-light), var(--err-dark));
+        --err-bg: light-dark(var(--err-bg-light), var(--err-bg-dark));
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.25rem;
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem 1.25rem;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 0.2rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .badge.ok { border-color: var(--ok); color: var(--ok); }
+    .badge.warn { border-color: var(--warn); color: var(--warn); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.25rem;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      display: grid;
+      gap: 1rem;
+      align-content: start;
+    }
+
+    section.card h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin: 0;
+    }
+
+    .sessions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .session-tile {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 0.9rem;
+    }
+
+    .session-tile .city {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .session-tile .clock {
+      font-size: 1.25rem;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      margin: 0.15rem 0;
+    }
+
+    .session-tile .meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .pill-open { color: var(--ok); font-weight: 700; }
+    .pill-closed { color: var(--muted); font-weight: 600; }
+
+    form.controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.85rem;
+      align-items: end;
+    }
+
+    .field {
+      display: grid;
+      gap: 0.25rem;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    input, select, button {
+      font: inherit;
+    }
+
+    input:not([type="checkbox"]), select {
+      width: 100%;
+      padding: 0.5rem 0.65rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    :is(input:not([type="checkbox"]), select):user-invalid {
+      border-color: var(--err);
+      background: var(--err-bg);
+    }
+
+    :is(input:not([type="checkbox"]), select):user-valid {
+      border-color: var(--ok);
+    }
+
+    .error-msg {
+      display: none;
+      color: var(--err);
+      font-size: 0.78rem;
+    }
+
+    :is(input, select):user-invalid + .error-msg {
+      display: block;
+    }
+
+    button.primary {
+      background: var(--brand);
+      color: var(--brand-text);
+      border: none;
+      border-radius: 8px;
+      padding: 0.58rem 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.primary:disabled {
+      opacity: 0.6;
+      cursor: progress;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .kpi {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem 0.75rem;
+    }
+
+    .kpi .label {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .kpi .value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem;
+      min-height: 170px;
+      display: grid;
+      place-items: center;
+    }
+
+    .chart-box svg {
+      width: 100%;
+      height: 155px;
+      display: block;
+    }
+
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: 320px;
+      container-type: inline-size;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.85rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    caption {
+      text-align: left;
+      padding: 0.6rem 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 0.82rem;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+    }
+
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+      background: var(--surface-alt);
+    }
+
+    th, td {
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      background: var(--surface);
+      font-weight: 600;
+    }
+
+    @container (width < 560px) {
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      tr {
+        margin: 0.5rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        background: var(--surface-alt);
+      }
+      td::before {
+        content: attr(data-label) ": ";
+        font-weight: 600;
+        color: var(--muted);
+      }
+    }
+
+    pre.json-box {
+      margin: 0;
+      padding: 0.75rem;
+      border-radius: 10px;
+      background: var(--surface-alt-dark);
+      color: var(--text-dark);
+      border: 1px solid var(--border-dark);
+      overflow: auto;
+      max-height: 210px;
+      font-size: 0.8rem;
+      color-scheme: dark;
+    }
+
+    details.guide {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.9rem 1.25rem;
+    }
+
+    details.guide summary {
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    details.guide ol {
+      margin: 0.75rem 0 0;
+      padding-left: 1.25rem;
+      display: grid;
+      gap: 0.4rem;
+      font-size: 0.9rem;
+    }
+
+    .check-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.85rem;
+    }
+
+    .status-note {
+      font-size: 0.84rem;
+      color: var(--muted);
+      min-height: 1.25em;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="topbar">
+      <div class="brand">
+        <h1>HummingEA Workstation</h1>
+        <p>Single-PC Hummingbot, TA-Lib Backtester &amp; MetaTrader 5 EA Bridge</p>
+      </div>
+      <div class="badges" id="health-badges" aria-label="Engine health status">
+        <span class="badge">Loading status…</span>
+      </div>
+    </header>
+
+    <details class="guide" open>
+      <summary>How to run this on your 1 Windows PC (3 simple steps)</summary>
+      <ol>
+        <li>Download or clone <code>yoi-ea/hummingea</code> onto your Windows PC (no second PC needed).</li>
+        <li>Double-click <code>start.bat</code> — it sets up Python automatically and opens this dashboard.</li>
+        <li>Optional: set <code>HUMMINGEA_MT5_COMMON_DIR</code> in <code>.env</code> to link your live MT5 EAs, or run <code>docker compose -f docker-compose.hummingbot.yml up -d</code> to launch a Hummingbot container on the same PC.</li>
+      </ol>
+    </details>
+
+    <section class="card" aria-labelledby="sessions-heading">
+      <h2 id="sessions-heading">
+        <span>5-Timezone Market Sessions</span>
+        <span class="badge">Reference Only — Never Blocks Trades</span>
+      </h2>
+      <div class="sessions-grid" id="sessions-grid"></div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card" aria-labelledby="bt-heading">
+        <h2 id="bt-heading">
+          <span>Paper Strategy Backtester (TA-Lib EMA + RSI)</span>
+          <span class="badge ok">Paper Mode</span>
+        </h2>
+        <p class="sub">Test an EMA crossover + RSI strategy in one click. Every run saves to SQLite.</p>
+
+        <form class="controls" id="backtest-form" novalidate>
+          <div class="field">
+            <label for="bt-symbol">Symbol</label>
+            <select id="bt-symbol" name="symbol" required>
+              <option value="XAUUSD" selected>XAUUSD (Gold)</option>
+              <option value="BTC-USDT">BTC-USDT</option>
+              <option value="ETH-USDT">ETH-USDT</option>
+              <option value="GBPJPY">GBPJPY</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bt-fast">Fast EMA</label>
+            <span id="bt-fast-hint" class="hint">Range: 2–100</span>
+            <input id="bt-fast" name="fast_ema" type="number" min="2" max="100" value="12" required aria-describedby="bt-fast-hint" data-error="bt-fast-err">
+            <div id="bt-fast-err" class="error-msg"><span role="img" aria-label="Error">❌</span> Enter a Fast EMA between 2 and 100.</div>
+          </div>
+          <div class="field">
+            <label for="bt-slow">Slow EMA</label>
+            <span id="bt-slow-hint" class="hint">Must exceed Fast EMA</span>
+            <input id="bt-slow" name="slow_ema" type="number" min="3" max="300" value="26" required aria-describedby="bt-slow-hint" data-error="bt-slow-err">
+            <div id="bt-slow-err" class="error-msg"><span role="img" aria-label="Error">❌</span> Enter a Slow EMA between 3 and 300.</div>
+          </div>
+          <div class="field">
+            <label for="bt-cash">Cash ($)</label>
+            <span id="bt-cash-hint" class="hint">Paper capital</span>
+            <input id="bt-cash" name="initial_cash" type="number" min="50" max="1000000" step="50" value="1000" required aria-describedby="bt-cash-hint" data-error="bt-cash-err">
+            <div id="bt-cash-err" class="error-msg"><span role="img" aria-label="Error">❌</span> Enter starting cash of at least $50.</div>
+          </div>
+          <div class="field">
+            <button type="submit" class="primary" id="bt-submit">Run Backtest</button>
+          </div>
+        </form>
+
+        <div class="status-note" id="bt-status" aria-live="polite"></div>
+
+        <div class="kpi-grid" id="bt-kpis">
+          <div class="kpi"><div class="label">Return</div><div class="value" id="kpi-return">—</div></div>
+          <div class="kpi"><div class="label">Final Equity</div><div class="value" id="kpi-equity">—</div></div>
+          <div class="kpi"><div class="label">Win Rate</div><div class="value" id="kpi-winrate">—</div></div>
+          <div class="kpi"><div class="label">Max Drawdown</div><div class="value" id="kpi-dd">—</div></div>
+          <div class="kpi"><div class="label">Trades</div><div class="value" id="kpi-trades">—</div></div>
+        </div>
+
+        <div class="chart-box" id="equity-chart" role="img" aria-label="Equity curve chart">
+          <span class="sub">Click "Run Backtest" to generate an equity curve.</span>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="mt5-heading">
+        <h2 id="mt5-heading">
+          <span>MetaTrader 5 EA 2-Way Bridge</span>
+          <span class="badge" id="mt5-dir-badge">FILE_COMMON</span>
+        </h2>
+        <p class="sub">Writes safe JSON commands to <code>hummingea_commands.json</code> and reads EA acknowledgements.</p>
+
+        <form class="controls" id="mt5-form" novalidate>
+          <div class="field">
+            <label for="mt5-ea">EA ID</label>
+            <span id="mt5-ea-hint" class="hint">Letters, digits, _ or -</span>
+            <input id="mt5-ea" name="ea_id" type="text" value="xau_ea_01" pattern="[A-Za-z0-9_\-]{2,48}" required aria-describedby="mt5-ea-hint" data-error="mt5-ea-err">
+            <div id="mt5-ea-err" class="error-msg"><span role="img" aria-label="Error">❌</span> Use 2–48 letters, numbers, underscores, or hyphens.</div>
+          </div>
+          <div class="field">
+            <label for="mt5-action">Command</label>
+            <select id="mt5-action" name="action" required>
+              <option value="PING">PING</option>
+              <option value="RESUME">RESUME</option>
+              <option value="PAUSE">PAUSE</option>
+              <option value="CONTINUE_TRADE">CONTINUE_TRADE</option>
+              <option value="CLOSE_ONLY">CLOSE_ONLY</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="mt5-cap">Daily Cap ($ optional)</label>
+            <input id="mt5-cap" name="daily_profit_cap_usd" type="number" min="0" step="5" placeholder="e.g. 50">
+          </div>
+          <div class="field">
+            <button type="submit" class="primary" id="mt5-submit">Send Command</button>
+          </div>
+        </form>
+
+        <label class="check-row">
+          <input type="checkbox" id="mt5-sim-ack" checked>
+          Simulate EA ACK (helpful for testing without MT5 open)
+        </label>
+
+        <div class="status-note" id="mt5-status-msg" aria-live="polite"></div>
+
+        <div>
+          <p class="sub" style="margin-bottom:0.4rem;">Live Bridge State (Commands &amp; EA ACKs)</p>
+          <pre class="json-box" id="mt5-json">Loading bridge state…</pre>
+        </div>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="history-caption">
+      <div tabindex="0" role="region" aria-labelledby="history-caption" class="table-wrapper">
+        <table>
+          <caption id="history-caption">Recent Paper Backtest Runs (SQLite)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Symbol</th>
+              <th scope="col">EMA</th>
+              <th scope="col">Cash</th>
+              <th scope="col">Return</th>
+              <th scope="col">Win Rate</th>
+              <th scope="col">Max DD</th>
+              <th scope="col">Trades</th>
+            </tr>
+          </thead>
+          <tbody id="history-body">
+            <tr><td colspan="7">No runs yet — run your first backtest above.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Accessible error synchronization for :user-invalid
+    const announcer = document.createElement('div');
+    announcer.setAttribute('aria-live', 'polite');
+    announcer.classList.add('visually-hidden');
+    document.body.append(announcer);
+
+    const linkError = (el, shown) => {
+      const errorId = el.dataset?.error;
+      if (!errorId) return;
+      const ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== errorId);
+      if (shown) ids.push(errorId);
+      if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+      else el.removeAttribute('aria-describedby');
+    };
+
+    const syncAria = (el, announce = false) => {
+      if (!el.matches?.('input, select')) return;
+      const invalid = el.matches(':user-invalid') || !el.validity.valid && el.dataset.touched === '1';
+      el.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+      linkError(el, invalid);
+      if (invalid && announce && el.dataset.error) {
+        const msg = document.getElementById(el.dataset.error);
+        if (msg) announcer.textContent = msg.textContent.trim();
+      }
+    };
+
+    document.querySelectorAll('input, select').forEach((el) => el.setAttribute('aria-invalid', 'false'));
+    document.addEventListener('blur', (e) => {
+      if (e.target.matches?.('input, select')) {
+        e.target.dataset.touched = '1';
+        syncAria(e.target, true);
+      }
+    }, true);
+    document.addEventListener('input', (e) => syncAria(e.target));
+
+    function makeBadge(text, cls = '') {
+      const span = document.createElement('span');
+      span.className = `badge ${cls}`.trim();
+      span.textContent = text;
+      return span;
+    }
+
+    async function loadHealth() {
+      const box = document.getElementById('health-badges');
+      try {
+        const res = await fetch('/api/health');
+        const data = await res.json();
+        box.replaceChildren(
+          makeBadge(`Mode: ${String(data.trading_mode || 'paper').toUpperCase()}`, 'ok'),
+          makeBadge(
+            data.hummingbot?.cython_orderbook_ok ? 'Hummingbot Cython OK' : 'Hummingbot via Docker',
+            data.hummingbot?.cython_orderbook_ok ? 'ok' : 'warn'
+          ),
+          makeBadge(`CCXT ${data.ccxt_version}`, 'ok'),
+          makeBadge('TA-Lib OK', 'ok'),
+          makeBadge(`Python ${data.python_version}`, 'ok'),
+        );
+        document.getElementById('mt5-dir-badge').textContent = data.mt5_common_dir || 'data/mt5_common';
+      } catch {
+        box.replaceChildren(makeBadge('API unreachable', 'warn'));
+      }
+    }
+
+    async function loadSessions() {
+      const grid = document.getElementById('sessions-grid');
+      try {
+        const res = await fetch('/api/sessions');
+        const data = await res.json();
+        const nodes = (data.sessions || []).map((s) => {
+          const tile = document.createElement('div');
+          tile.className = 'session-tile';
+
+          const city = document.createElement('div');
+          city.className = 'city';
+          city.textContent = s.city;
+
+          const clock = document.createElement('div');
+          clock.className = 'clock';
+          clock.textContent = s.local_time;
+
+          const meta = document.createElement('div');
+          meta.className = 'meta';
+
+          const state = document.createElement('span');
+          state.className = s.is_open ? 'pill-open' : 'pill-closed';
+          state.textContent = s.is_open ? 'OPEN' : 'CLOSED';
+
+          const offset = document.createElement('span');
+          offset.textContent = `${s.utc_offset} (${s.window_local})`;
+
+          meta.append(state, offset);
+          tile.append(city, clock, meta);
+          return tile;
+        });
+        grid.replaceChildren(...nodes);
+      } catch {
+        grid.textContent = 'Could not load market sessions.';
+      }
+    }
+
+    function renderEquityChart(curve) {
+      const box = document.getElementById('equity-chart');
+      if (!Array.isArray(curve) || curve.length < 2) {
+        box.textContent = 'Not enough points to draw equity curve.';
+        return;
+      }
+      const w = 520, h = 155, pad = 16;
+      const vals = curve.map((p) => Number(p.equity));
+      const minV = Math.min(...vals);
+      const maxV = Math.max(...vals);
+      const span = Math.max(maxV - minV, 1);
+
+      const pts = vals.map((v, i) => {
+        const x = pad + (i / (vals.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((v - minV) / span) * (h - pad * 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+      const poly = document.createElementNS(svgNS, 'polyline');
+      poly.setAttribute('fill', 'none');
+      poly.setAttribute('stroke', 'currentColor');
+      poly.setAttribute('stroke-width', '2.5');
+      poly.setAttribute('points', pts);
+      poly.style.color = vals[vals.length - 1] >= vals[0] ? 'var(--ok)' : 'var(--err)';
+
+      const labelTop = document.createElementNS(svgNS, 'text');
+      labelTop.setAttribute('x', String(pad));
+      labelTop.setAttribute('y', '13');
+      labelTop.setAttribute('fill', 'var(--muted)');
+      labelTop.setAttribute('font-size', '11');
+      labelTop.textContent = `High: $${maxV.toFixed(2)}  |  Low: $${minV.toFixed(2)}`;
+
+      svg.append(labelTop, poly);
+      box.replaceChildren(svg);
+    }
+
+    async function loadHistory() {
+      const tbody = document.getElementById('history-body');
+      try {
+        const res = await fetch('/api/backtest/history');
+        const data = await res.json();
+        const runs = data.runs || [];
+        if (!runs.length) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 7;
+          td.textContent = 'No runs yet — run your first backtest above.';
+          tr.append(td);
+          tbody.replaceChildren(tr);
+          return;
+        }
+        const rows = runs.map((r) => {
+          const tr = document.createElement('tr');
+          const th = document.createElement('th');
+          th.scope = 'row';
+          th.textContent = r.symbol;
+          tr.append(th);
+
+          const cells = [
+            ['EMA', `${r.fast_ema}/${r.slow_ema}`],
+            ['Cash', `$${Number(r.initial_cash).toFixed(0)}`],
+            ['Return', `${Number(r.return_pct) >= 0 ? '+' : ''}${Number(r.return_pct).toFixed(2)}%`],
+            ['Win Rate', `${Number(r.win_rate_pct).toFixed(1)}%`],
+            ['Max DD', `${Number(r.max_drawdown_pct).toFixed(2)}%`],
+            ['Trades', String(r.trades)],
+          ];
+          for (const [label, value] of cells) {
+            const td = document.createElement('td');
+            td.dataset.label = label;
+            td.textContent = value;
+            tr.append(td);
+          }
+          return tr;
+        });
+        tbody.replaceChildren(...rows);
+      } catch {
+        tbody.textContent = 'Failed to load history.';
+      }
+    }
+
+    async function loadMT5Status() {
+      const pre = document.getElementById('mt5-json');
+      try {
+        const res = await fetch('/api/mt5/status');
+        const data = await res.json();
+        pre.textContent = JSON.stringify({ commands: data.commands, ea_acks: data.ea_acks }, null, 2);
+      } catch {
+        pre.textContent = 'Could not load MT5 bridge status.';
+      }
+    }
+
+    document.getElementById('backtest-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const status = document.getElementById('bt-status');
+      const btn = document.getElementById('bt-submit');
+
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+
+      const fast = Number(document.getElementById('bt-fast').value);
+      const slow = Number(document.getElementById('bt-slow').value);
+      if (slow <= fast) {
+        status.textContent = 'Error: Slow EMA must be larger than Fast EMA.';
+        return;
+      }
+
+      btn.disabled = true;
+      status.textContent = 'Running TA-Lib + Backtesting.py simulation…';
+      try {
+        const res = await fetch('/api/backtest/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            symbol: document.getElementById('bt-symbol').value,
+            fast_ema: fast,
+            slow_ema: slow,
+            initial_cash: Number(document.getElementById('bt-cash').value),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Backtest failed');
+
+        document.getElementById('kpi-return').textContent = `${data.return_pct >= 0 ? '+' : ''}${data.return_pct}%`;
+        document.getElementById('kpi-equity').textContent = `$${data.final_equity}`;
+        document.getElementById('kpi-winrate').textContent = `${data.win_rate_pct}%`;
+        document.getElementById('kpi-dd').textContent = `${data.max_drawdown_pct}%`;
+        document.getElementById('kpi-trades').textContent = String(data.trades);
+        renderEquityChart(data.equity_curve);
+        status.textContent = `Saved run #${data.id} for ${data.symbol} (EMA ${data.fast_ema}/${data.slow_ema}).`;
+        await loadHistory();
+      } catch (err) {
+        status.textContent = `Backtest error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('mt5-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const status = document.getElementById('mt5-status-msg');
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+      const capRaw = document.getElementById('mt5-cap').value.trim();
+      const payload = {
+        ea_id: document.getElementById('mt5-ea').value.trim(),
+        action: document.getElementById('mt5-action').value,
+        daily_profit_cap_usd: capRaw === '' ? null : Number(capRaw),
+        simulate_ack: document.getElementById('mt5-sim-ack').checked,
+      };
+      status.textContent = 'Writing command JSON…';
+      try {
+        const res = await fetch('/api/mt5/command', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Command failed');
+        status.textContent = `Sent ${payload.action} to ${payload.ea_id} (log #${data.log_id}).`;
+        await loadMT5Status();
+      } catch (err) {
+        status.textContent = `Bridge error: ${err.message}`;
+      }
+    });
+
+    // Initial load + live clock refresh
+    loadHealth();
+    loadSessions();
+    loadHistory();
+    loadMT5Status();
+    setInterval(loadSessions, 15000);
+  </script>
+</body>
+</html>

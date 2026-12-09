@@ -60,6 +60,10 @@ uv pip install --python "$HOME/.venv/bin/python" \
   "matplotlib>=3.8.0" \
   "websockets>=12.0"
 
+if [ -f "pyproject.toml" ]; then
+  uv pip install --python "$HOME/.venv/bin/python" --no-deps -e .
+fi
+
 # 4. Install global Node.js / TypeScript & Firebase CLI tools into ~/.npm-global.
 mkdir -p "$HOME/.npm-global"
 npm config set prefix "$HOME/.npm-global"
